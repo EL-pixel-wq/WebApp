@@ -1,0 +1,64 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-user-authenticated="@(User.Identity?.IsAuthenticated == true ? "true" : "false")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Fresh Farm Market</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script src="https://www.google.com/recaptcha/api.js?render=6LfNpWQsAAAAAAuzEhnO8H4oogr4v3KQiQCsbUaJ"></script>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <a class="navbar-brand" href="/">Fresh Farm Market</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="navbar-menu">
+                        <span class="navbar-text">Welcome, @Context.Session.GetString("FullName")</span>
+                        <a asp-controller="Home" asp-action="Index" class="nav-link">Home</a>
+                        <a asp-controller="Home" asp-action="EditProfile" class="nav-link">Edit Profile</a>
+                        <a asp-controller="Account" asp-action="ChangePassword" class="nav-link">Change Password</a>
+                        <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="main-content">
+        <div class="container">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-error">
+                    @TempData["ErrorMessage"]
+                </div>
+            }
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            &copy; 2026 - Fresh Farm Market - Secure Application
+        </div>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/session-timeout.js" asp-append-version="true"></script>
+    <script src="~/js/validation.js" asp-append-version="true"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

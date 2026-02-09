@@ -1,0 +1,89 @@
+﻿@model WebApp.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="dashboard">
+    <div class="welcome-section">
+        <h1>Welcome back, @Model.FullName</h1>
+        <p>Manage your Fresh Farm Market account</p>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card">
+            <div class="card-header">Profile Information</div>
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(Model.PhotoPath))
+                {
+                    <div class="profile-photo-sm">
+                        <img src="@Model.PhotoPath" alt="Profile Photo" />
+                    </div>
+                }
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-label">Email</span>
+                        <span class="info-value">@Model.Email</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Mobile</span>
+                        <span class="info-value">@Model.MobileNo</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Gender</span>
+                        <span class="info-value">@Model.Gender</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Delivery Address</div>
+            <div class="card-body">
+                <p class="info-value">@Model.DeliveryAddress</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Payment Details</div>
+            <div class="card-body">
+                <div class="info-item">
+                    <span class="info-label">Credit Card</span>
+                    <span class="info-value sensitive-data">@ViewBag.DecryptedCreditCard</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">About Me</div>
+            <div class="card-body">
+                <p class="info-value">@(string.IsNullOrEmpty(Model.AboutMe) ? "No information provided." : Model.AboutMe)</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Security</div>
+            <div class="card-body">
+                <div class="info-item">
+                    <span class="info-label">Two-Factor Authentication</span>
+                    @if (Model.TwoFactorEnabled)
+                    {
+                        <span class="info-value badge-enabled">Enabled</span>
+                        <form asp-controller="Account" asp-action="Disable2FA" method="post" style="margin-top: 0.5rem;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline btn-sm">Disable 2FA</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="info-value badge-disabled">Disabled</span>
+                        <form asp-controller="Account" asp-action="Enable2FA" method="post" style="margin-top: 0.5rem;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-primary btn-sm">Enable 2FA</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

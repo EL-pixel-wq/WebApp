@@ -1,0 +1,259 @@
+﻿@model WebApp.ViewModel.RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="auth-container">
+    <div class="auth-card auth-card-wide">
+        <h2>Create Your Account</h2>
+        <p>Join Fresh Farm Market today</p>
+
+        <form asp-action="Register" method="post" enctype="multipart/form-data" id="registerForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="recaptchaToken" name="recaptchaToken" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="FullName">Full Name</label>
+                    <input asp-for="FullName" class="form-control" placeholder="Enter your full name" />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Email">Email Address</label>
+                    <input asp-for="Email" class="form-control" type="email" placeholder="Enter your email" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Gender">Gender</label>
+                    <select asp-for="Gender" class="form-control">
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <span asp-validation-for="Gender" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="MobileNo">Mobile Number</label>
+                    <input asp-for="MobileNo" class="form-control" maxlength="16" placeholder="Enter your mobile number" />
+                    <span asp-validation-for="MobileNo" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="CreditCardNo">Credit Card Number</label>
+                    <input asp-for="CreditCardNo" class="form-control" maxlength="16" placeholder="16 digits" />
+                    <span asp-validation-for="CreditCardNo" class="text-danger"></span>
+                    <small class="form-text">Encrypted and stored securely</small>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Photo">Photo (JPG only)</label>
+                    <input asp-for="Photo" class="form-control" type="file" accept=".jpg,.jpeg" id="photoInput" />
+                    <span asp-validation-for="Photo" class="text-danger"></span>
+                    <input type="hidden" asp-for="ExistingPhotoPath" />
+                    @if (!string.IsNullOrEmpty(Model?.ExistingPhotoPath))
+                    {
+                        <div id="photoPreview" style="margin-top: 0.5rem;">
+                            <img src="@Model.ExistingPhotoPath" alt="Uploaded Photo" style="max-width: 80px; max-height: 80px; border-radius: 4px;" />
+                            <small class="form-text text-success">Photo uploaded</small>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="DeliveryAddress">Delivery Address</label>
+                <textarea asp-for="DeliveryAddress" class="form-control" rows="2" placeholder="Enter your delivery address"></textarea>
+                <span asp-validation-for="DeliveryAddress" class="text-danger"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Password">Password</label>
+                    <input asp-for="Password" class="form-control" type="password" id="password" placeholder="Minimum 12 characters" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                    <div id="passwordStrength" class="password-strength">
+                        <div class="strength-bar">
+                            <div id="strengthBar" class="strength-fill"></div>
+                        </div>
+                        <small id="strengthText" class="form-text"></small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ConfirmPassword">Confirm Password</label>
+                    <input asp-for="ConfirmPassword" class="form-control" type="password" placeholder="Re-enter your password" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="AboutMe">About Me</label>
+                <textarea asp-for="AboutMe" class="form-control" rows="2" placeholder="Tell us about yourself"></textarea>
+                <span asp-validation-for="AboutMe" class="text-danger"></span>
+            </div>
+
+            <input type="hidden" asp-for="RecaptchaToken" id="recaptchaToken" />
+
+            <button type="submit" class="btn btn-primary btn-block">Register</button>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a asp-action="Login">Login here</a></p>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const passwordInput = document.getElementById('password');
+        const strengthBar = document.getElementById('strengthBar');
+        const strengthText = document.getElementById('strengthText');
+
+        passwordInput.addEventListener('input', async function() {
+            const password = this.value;
+
+            if (password.length === 0) {
+                strengthBar.style.width = '0%';
+                strengthBar.className = 'strength-fill';
+                strengthText.textContent = '';
+                return;
+            }
+
+            const response = await fetch('/Account/CheckPasswordStrength', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: password })
+            });
+
+            const result = await response.json();
+
+            strengthBar.className = 'strength-fill strength-' + result.strength;
+            strengthText.textContent = result.message;
+
+            if (result.strength === 'weak') {
+                strengthBar.style.width = '33%';
+            } else if (result.strength === 'medium') {
+                strengthBar.style.width = '66%';
+            } else {
+                strengthBar.style.width = '100%';
+            }
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            var form = this;
+            var submitBtn = form.querySelector('button[type="submit"]');
+
+            // Check client-side validation before submitting
+            var $form = $(form);
+            if (!$form.valid()) {
+                // Stop site.js submit handler from also running and disabling the button
+                e.stopImmediatePropagation();
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Register';
+                }
+                return;
+            }
+
+            grecaptcha.ready(function() {
+                grecaptcha.execute('6LfNpWQsAAAAAAuzEhnO8H4oogr4v3KQiQCsbUaJ', {action: 'register'}).then(function(token) {
+                    document.getElementById('recaptchaToken').value = token;
+                    form.submit();
+                });
+            });
+        });
+
+        document.querySelector('input[name="CreditCardNo"]').addEventListener('input', function(e) {
+            this.value = this.value.replace(/\D/g, '');
+        });
+
+        document.querySelector('input[name="MobileNo"]').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^\d+]/g, '');
+        });
+
+        // Photo validation and preserve on cancel
+        (function() {
+            var photoInput = document.getElementById('photoInput');
+            var savedFile = null;
+            var maxSize = 5 * 1024 * 1024; // 5MB
+            var allowedTypes = ['image/jpeg'];
+
+            photoInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    var file = this.files[0];
+                    var errorSpan = document.querySelector('[data-valmsg-for="Photo"]');
+
+                    // Check file type
+                    if (allowedTypes.indexOf(file.type) === -1) {
+                        if (errorSpan) {
+                            errorSpan.textContent = 'Only JPG images are allowed';
+                            errorSpan.classList.add('field-validation-error');
+                        }
+                        this.value = '';
+                        if (savedFile) {
+                            var dt = new DataTransfer();
+                            dt.items.add(savedFile);
+                            this.files = dt.files;
+                        }
+                        return;
+                    }
+
+                    // Check file size
+                    if (file.size > maxSize) {
+                        if (errorSpan) {
+                            errorSpan.textContent = 'Photo size cannot exceed 5MB';
+                            errorSpan.classList.add('field-validation-error');
+                        }
+                        this.value = '';
+                        if (savedFile) {
+                            var dt = new DataTransfer();
+                            dt.items.add(savedFile);
+                            this.files = dt.files;
+                        }
+                        return;
+                    }
+
+                    // Valid file - clear error and save
+                    if (errorSpan) {
+                        errorSpan.textContent = '';
+                        errorSpan.classList.remove('field-validation-error');
+                    }
+                    savedFile = file;
+                }
+            });
+
+            photoInput.addEventListener('cancel', function() {
+                if (savedFile) {
+                    var dt = new DataTransfer();
+                    dt.items.add(savedFile);
+                    this.files = dt.files;
+                }
+            });
+        })();
+    </script>
+
+    @if (!string.IsNullOrEmpty(Model?.Password))
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                var pw = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Password));
+                var cpw = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ConfirmPassword));
+                document.querySelector('input[name="Password"]').value = pw;
+                document.querySelector('input[name="ConfirmPassword"]').value = cpw;
+            });
+        </script>
+    }
+}

@@ -1,0 +1,82 @@
+﻿@model WebApp.ViewModel.EditProfileViewModel
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<div class="auth-container">
+    <div class="auth-card auth-card-wide">
+        <h2>Edit Profile</h2>
+        <p>Update your personal information</p>
+
+        <form asp-action="EditProfile" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="FullName"></label>
+                    <input asp-for="FullName" class="form-control" placeholder="Enter your full name" />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Gender"></label>
+                    <select asp-for="Gender" class="form-control">
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <span asp-validation-for="Gender" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="MobileNo"></label>
+                    <input asp-for="MobileNo" class="form-control" maxlength="16" placeholder="Enter your mobile number" />
+                    <span asp-validation-for="MobileNo" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Photo"></label>
+                    <input asp-for="Photo" class="form-control" type="file" accept=".jpg,.jpeg" />
+                    <span asp-validation-for="Photo" class="text-danger"></span>
+                    @if (!string.IsNullOrEmpty(Model.ExistingPhotoPath))
+                    {
+                        <small class="form-text">Current photo will be kept if no new photo is selected</small>
+                    }
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="DeliveryAddress"></label>
+                <textarea asp-for="DeliveryAddress" class="form-control" rows="2" placeholder="Enter your delivery address"></textarea>
+                <span asp-validation-for="DeliveryAddress" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="AboutMe"></label>
+                <textarea asp-for="AboutMe" class="form-control" rows="2" placeholder="Tell us about yourself"></textarea>
+                <span asp-validation-for="AboutMe" class="text-danger"></span>
+            </div>
+
+            <input type="hidden" asp-for="ExistingPhotoPath" />
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <a asp-action="Index" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelector('input[name="MobileNo"]').addEventListener('input', function (e) {
+            this.value = this.value.replace(/[^\d+]/g, '');
+        });
+    </script>
+}

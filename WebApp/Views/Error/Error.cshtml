@@ -1,0 +1,12 @@
+﻿@{
+    ViewData["Title"] = ViewBag.ErrorTitle ?? "Error";
+}
+
+<div class="error-container">
+    <div class="error-card">
+        <h1>@ViewBag.StatusCode</h1>
+        <h2>@ViewBag.ErrorTitle</h2>
+        <p>@ViewBag.ErrorMessage</p>
+        <a href="/" class="btn btn-primary">Go to Home</a>
+    </div>
+</div>
